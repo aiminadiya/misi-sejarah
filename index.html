@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Misi Sejarah</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#17132e,#30205c,#102e45);
+ color:white;min-height:100vh;display:grid;place-items:center;
+ padding:20px
+}
+.app{width:100%;max-width:850px}
+.panel{
+ background:#211c38;border:1px solid #51456f;
+ border-radius:24px;padding:28px;
+ box-shadow:0 20px 60px #0005
+}
+h1{font-size:clamp(32px,6vw,60px);margin:12px 0;color:#ffd166}
+h2{font-size:clamp(21px,3.5vw,32px);line-height:1.35}
+p{line-height:1.6}
+.center{text-align:center}
+.tag{
+ display:inline-block;background:#6246a5;
+ padding:8px 16px;border-radius:30px;font-weight:bold
+}
+button{
+ font:inherit;cursor:pointer;border:0;border-radius:14px;
+ color:white;font-weight:bold;padding:16px;
+ transition:transform .15s,filter .15s
+}
+button:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.15)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{cursor:default}
+.primary{background:#ffd166;color:#211c38}
+.secondary{background:#51456f}
+.top{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;flex-wrap:wrap
+}
+.progress{height:12px;background:#443b5e;border-radius:20px;margin:18px 0;overflow:hidden}
+#bar{height:100%;background:linear-gradient(90deg,#a78bfa,#38bdf8);transition:width .3s}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.answer{text-align:left;min-height:95px;display:flex;align-items:center;gap:12px}
+.answer span{font-size:22px}
+.a0{background:#b83250}
+.a1{background:#245ac4}
+.a2{background:#a8680c}
+.a3{background:#087f75}
+.correct{background:#15803d!important;outline:3px solid #86efac}
+.wrong{background:#991b1b!important;outline:3px solid #fca5a5}
+.dim{opacity:.45}
+#feedback,#hintBox{
+ padding:16px;border-radius:12px;
+ background:#342c50;margin-top:16px;line-height:1.5
+}
+#feedback:empty,#hintBox:empty{display:none}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.hidden{display:none!important}
+#timer{color:#ffd166;font-weight:bold}
+#next{margin-left:auto}
+.big{font-size:64px}
+.muted{color:#d0c7e6}
+@media(max-width:600px){
+ .answers{grid-template-columns:1fr}
+ .panel{padding:18px}
+ .answer{min-height:64px}
+}
+</style>
+</head>
+<body>
+<main class="app">
+<section id="start" class="panel center">
+ <div class="big">🏛️</div>
+ <span class="tag">BBM INTERAKTIF</span>
+ <h1>Misi Sejarah</h1>
+ <h2>Elemen Kemanusiaan</h2>
+ <p class="muted">Topik 8: Kurikulum Bersepadu<br>
+ Sejarah Sekolah Rendah</p>
+ <p>10 soalan • 5 tahap • 1000 mata</p>
+ <button class="primary" onclick="startQuiz()">▶ Mula Misi</button>
+</section>
+
+<section id="quiz" class="panel hidden">
+ <div class="top">
+  <span class="tag" id="level"></span>
+  <strong id="score">★ 0 mata</strong>
+ </div>
+ <div class="progress"><div id="bar"></div></div>
+ <div class="top">
+  <span id="counter"></span>
+  <span id="timer">⏱ 30s</span>
+ </div>
+ <h2 id="question"></h2>
+ <div id="answers" class="answers"></div>
+ <div id="hintBox"></div>
+ <div id="feedback" role="status"></div>
+ <div class="actions">
+  <button id="hint" class="secondary" onclick="showHint()">💡 Petunjuk</button>
+  <button id="next" class="primary hidden" onclick="nextQuestion()">Seterusnya →</button>
+ </div>
+</section>
+
+<section id="result" class="panel center hidden">
+ <div class="big">🏆</div>
+ <h1>Keputusan Misi</h1>
+ <h2 id="resultScore"></h2>
+ <p id="resultMessage"></p>
+ <p id="resultDetail"></p>
+ <button class="primary" onclick="startQuiz()">🔄 Cuba Semula</button>
+</section>
+</main>
+
+<script>
+const questions=[
+{
+ level:"Tahap 1: Konsep",
+ q:"Apakah tujuan utama penerapan elemen kemanusiaan dalam Sejarah?",
+ a:["Menghafal tarikh sejarah","Membentuk nilai murni dan jati diri","Mengutamakan peperiksaan sahaja","Menghafal nama tokoh"],
+ correct:1,
+ hint:"Fikirkan tentang perkembangan murid sebagai insan.",
+ explain:"Elemen kemanusiaan membantu membentuk sahsiah, jati diri dan patriotisme murid."
+},
+{
+ level:"Tahap 1: Konsep",
+ q:"Apakah yang dimaksudkan dengan empati?",
+ a:["Menghargai kekayaan","Mengingati peristiwa","Memahami perasaan orang lain","Mencapai kejayaan"],
+ correct:2,
+ hint:"Kaitkan dengan keadaan emosi orang lain.",
+ explain:"Empati ialah kebolehan memahami perasaan dan keadaan orang lain."
+},
+{
+ level:"Tahap 2: Nilai murni",
+ q:"Apakah nilai yang boleh dipupuk melalui pembelajaran tentang perjuangan tokoh kemerdekaan?",
+ a:["Patriotisme","Individualisme","Mementingkan diri","Sikap acuh tak acuh"],
+ correct:0,
+ hint:"Fikirkan hubungan antara rakyat dengan negara.",
+ explain:"Perjuangan tokoh kemerdekaan dapat memupuk semangat cinta akan negara."
+},
+{
+ level:"Tahap 2: Nilai murni",
+ q:"Murid menghargai adat resam masyarakat yang berbeza. Apakah nilai yang ditunjukkan?",
+ a:["Keberanian","Ketekunan","Kebijaksanaan","Hormat-menghormati"],
+ correct:3,
+ hint:"Perhatikan sikap terhadap perbezaan budaya.",
+ explain:"Menghargai adat resam masyarakat lain mencerminkan sikap hormat-menghormati."
+},
+{
+ level:"Tahap 3: Perpaduan",
+ q:"Bagaimanakah pembelajaran Sejarah dapat memupuk perpaduan?",
+ a:["Mengasingkan murid mengikut kaum","Mengenali sumbangan pelbagai kaum","Mengutamakan satu budaya sahaja","Mengabaikan kepelbagaian masyarakat"],
+ correct:1,
+ hint:"Fikirkan tentang hubungan antara masyarakat.",
+ explain:"Mengenali sumbangan pelbagai kaum membantu membina penghargaan dan perpaduan."
+},
+{
+ level:"Tahap 3: Perpaduan",
+ q:"Apakah iktibar daripada kerjasama tokoh dalam memperjuangkan kemerdekaan?",
+ a:["Kepentingan persaingan","Kepentingan kepentingan diri","Kepentingan kerjasama","Kepentingan pengasingan"],
+ correct:2,
+ hint:"Fikirkan bagaimana matlamat bersama dapat dicapai.",
+ explain:"Kerjasama membolehkan masyarakat berganding bahu mencapai matlamat bersama."
+},
+{
+ level:"Tahap 4: Aplikasi PdP",
+ q:"Aktiviti manakah paling sesuai untuk menghayati pengorbanan tokoh sejarah?",
+ a:["Lakonan sejarah","Menyalin nota sahaja","Menghafal nombor halaman","Menyusun alat tulis"],
+ correct:0,
+ hint:"Pilih aktiviti yang membolehkan murid menghayati watak.",
+ explain:"Lakonan membantu murid memahami pengalaman dan pengorbanan tokoh."
+},
+{
+ level:"Tahap 4: Aplikasi PdP",
+ q:"Apakah manfaat lawatan ke muzium dalam pembelajaran Sejarah?",
+ a:["Menggantikan semua penilaian","Mengelakkan pembelajaran","Mengurangkan interaksi","Menghargai warisan sejarah"],
+ correct:3,
+ hint:"Muzium menyimpan bahan dan artifak sejarah.",
+ explain:"Lawatan muzium membantu murid mengenali dan menghargai warisan sejarah."
+},
+{
+ level:"Tahap 5: Cabaran situasi",
+ q:"Seorang murid memperlekehkan budaya rakan. Apakah tindakan guru yang paling sesuai?",
+ a:["Membiarkan sahaja","Menerapkan nilai hormat dan toleransi","Menggalakkan ejekan","Mengasingkan murid"],
+ correct:1,
+ hint:"Pilih tindakan yang membina hubungan positif.",
+ explain:"Guru perlu membimbing murid menghormati kepelbagaian budaya."
+},
+{
+ level:"Tahap 5: Cabaran situasi",
+ q:"Apakah hasil pembelajaran yang mencerminkan elemen kemanusiaan?",
+ a:["Murid menghafal semua tarikh","Murid menyalin buku teks","Murid menghayati nilai pengorbanan","Murid mengingat nombor halaman"],
+ correct:2,
+ hint:"Bezakan pengetahuan fakta dengan penghayatan nilai.",
+ explain:"Penghayatan nilai pengorbanan menunjukkan penerapan elemen kemanusiaan."
+}
+];
+
+let index=0,score=0,correctCount=0,locked=false;
+let time=30,clock=null;
+
+const $=id=>document.getElementById(id);
+
+function startQuiz(){
+ clearInterval(clock);
+ index=0;score=0;correctCount=0;
+ $("start").classList.add("hidden");
+ $("result").classList.add("hidden");
+ $("quiz").classList.remove("hidden");
+ renderQuestion();
+}
+
+function renderQuestion(){
+ clearInterval(clock);
+ locked=false;time=30;
+ const q=questions[index];
+ $("level").textContent=q.level;
+ $("counter").textContent=`Soalan ${index+1} / ${questions.length}`;
+ $("score").textContent=`★ ${score} mata`;
+ $("bar").style.width=`${index/questions.length*100}%`;
+ $("question").textContent=q.q;
+ $("feedback").textContent="";
+ $("hintBox").textContent="";
+ $("hint").disabled=false;
+ $("next").classList.add("hidden");
+ $("answers").innerHTML="";
+
+ q.a.forEach((answer,i)=>{
+  const btn=document.createElement("button");
+  btn.className=`answer a${i}`;
+  btn.textContent=`${["▲ A","◆ B","● C","■ D"][i]}  ${answer}`;
+  btn.onclick=()=>checkAnswer(i);
+  $("answers").appendChild(btn);
+ });
+
+ $("timer").textContent="⏱ 30s";
+ clock=setInterval(()=>{
+  time--;
+  $("timer").textContent=`⏱ ${time}s`;
+  if(time<=0)checkAnswer(-1);
+ },1000);
+}
+
+function checkAnswer(choice){
+ if(locked)return;
+ locked=true;
+ clearInterval(clock);
+ const q=questions[index];
+ const right=choice===q.correct;
+
+ if(right){score+=100;correctCount++}
+
+ [...$("answers").children].forEach((btn,i)=>{
+  btn.disabled=true;
+  if(i===q.correct)btn.classList.add("correct");
+  else if(i===choice)btn.classList.add("wrong");
+  else btn.classList.add("dim");
+ });
+
+ $("score").textContent=`★ ${score} mata`;
+ $("bar").style.width=`${(index+1)/questions.length*100}%`;
+ $("feedback").textContent=
+ (right?"🎉 Tahniah! Jawapan betul. +100 mata. ":
+ choice===-1?"⏰ Masa tamat. ":
+ "❌ Jawapan kurang tepat. ")+q.explain;
+ $("hint").disabled=true;
+ $("next").classList.remove("hidden");
+ $("next").textContent=index===questions.length-1?
+ "Lihat Keputusan":"Seterusnya →";
+}
+
+function showHint(){
+ if(!locked)$("hintBox").textContent="💡 "+questions[index].hint;
+}
+
+function nextQuestion(){
+ if(!locked)return;
+ index++;
+ if(index<questions.length)renderQuestion();
+ else finishQuiz();
+}
+
+function finishQuiz(){
+ clearInterval(clock);
+ $("quiz").classList.add("hidden");
+ $("result").classList.remove("hidden");
+ const percent=Math.round(correctCount/questions.length*100);
+ $("resultScore").textContent=`${score} / ${questions.length*100} mata`;
+ $("resultDetail").textContent=
+ `${correctCount} jawapan betul daripada ${questions.length} (${percent}%)`;
+ $("resultMessage").textContent=
+ percent>=80?"🌟 Cemerlang! Anda menguasai topik ini.":
+ percent>=60?"👏 Bagus! Teruskan usaha.":
+ "📚 Teruskan latihan untuk mengukuhkan pemahaman.";
+}
+</script>
+</body>
+</html>
